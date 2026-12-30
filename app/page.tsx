@@ -25,7 +25,7 @@ export default function Home() {
 <section className="qa" id="questions">
   <div className="in"><h2>Before you buy</h2><div>
     <details open><summary>Will it lower my ping?</summary><p>It can, if the cause is your PC or home network. Distance to the server and your provider&apos;s network are outside its control. Test first, so you know what to expect.</p></details>
-    <details><summary>Can it fix packet loss?</summary><p>It shows where packets are lost: your Wi-Fi, your router or your provider. It can help with the first two. If it&apos;s your provider, you get a report to send them.</p></details>
+    <details><summary>Can it fix packet loss?</summary><p>It shows where the loss starts. If it&apos;s inside your home, you get steps to try. If it&apos;s your provider, you get a report to send them.</p></details>
     <details><summary>What happens when my key ends?</summary><p>The download closes. Your key and order stay in your account, and you can renew at any time.</p></details>
     <details><summary>Who can leave a review?</summary><p>Only customers who bought the tool. Reviews will show here once the first ones come in.</p></details>
   </div></div>

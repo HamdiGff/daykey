@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Packet Loss Finder</title>
+<style>
+:root{color-scheme:dark;--bg:#07090d;--panel:#0f131a;--raise:#171d27;--line:#262e3b;--ink:#f3f6fa;--soft:#a5b0c0;--calm:#8fd0ff;--rough:#ff6f61}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main{width:min(980px,100% - 40px);margin:auto;padding:32px 0 60px}h1{font-size:22px;margin:0;font-weight:600}h2{font-size:clamp(28px,4.5vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:600}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,button,a.b{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.main{background:var(--calm);border-color:var(--calm);color:#07121c}:focus-visible{outline:3px solid var(--calm);outline-offset:3px}select:disabled{opacity:.5}
+.res{margin:34px 0;padding:32px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}.res[data-t=good]{background:var(--calm);color:#07121c;border:0}.res[data-t=bad]{background:var(--rough);color:#230401;border:0}
+.res p{max-width:64ch;margin:12px 0 0;font-size:17px}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:22px;overflow:hidden}.bar i{display:block;height:100%;background:var(--calm);width:0}
+.p{display:grid;grid-template-columns:240px minmax(0,1fr) 92px;gap:8px 24px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+.p b{display:block;font-weight:600;font-size:18px}.p small{color:var(--soft);font-size:14px}.p strong{font-size:28px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.p strong.x{color:var(--rough)}
+canvas{width:100%;height:56px;display:block}.note{color:var(--soft);font-size:14px;margin-top:22px;max-width:75ch}
+@media(max-width:640px){.p{grid-template-columns:minmax(0,1fr) auto}.p canvas{grid-column:1/-1;grid-row:2}}
+</style></head><body><main>
+<header><h1>Packet Loss Finder</h1><div class="ctl"><label for="min">Test length</label><select id="min"><option value="1">1 minute</option><option value="10" selected>10 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select><button class="main" id="go" type="button">Start test</button><a class="b" id="rep" hidden>Save report</a></div></header>
+<section class="res" id="res" aria-live="polite"><h2 id="t">Find out where packets get lost</h2><p id="d">Start a test, then use the internet as you normally do. Ten minutes catches most problems.</p></section>
+<div class="bar" id="bar" hidden><i></i></div>
+<div id="list"></div>
+<p class="note">Blue marks are answers and taller means slower. Red marks are lost packets. This app only sends pings: it changes nothing on your PC and does not touch your games. Keep this page open while testing.</p>
+</main><script>
+const $=i=>document.getElementById(i),q=location.search;let run=false,sig='';
+$('rep').href='/report'+q;
+$('go').onclick=async()=>{await fetch((run?'/stop':'/start')+q+'&min='+$('min').value,{method:'POST'});tick()};
+const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+async function tick(){let s;try{s=await(await fetch('/state'+q)).json()}catch{$('t').textContent='The app has closed';$('d').textContent='Open Packet Loss Finder again to run another test.';$('res').dataset.t='';return}
+ run=s.running;$('go').textContent=run?'Stop test':s.points?'Test again':'Start test';$('min').disabled=run;const ps=s.points||[],any=ps.some(p=>p.sent);$('rep').hidden=run||!any;
+ $('bar').hidden=!run;$('bar').firstChild.style.width=Math.min(100,s.elapsed/s.total*100)+'%';
+ let t,d,k='';if(run&&!ps.length){t='Finding your router and provider';d='This takes a few seconds.'}
+ else if(run){const w=s.result.where;const bad=!['clean','none'].includes(w);t=bad&&s.elapsed>15?s.result.title:'Testing, '+time(s.elapsed)+' of '+time(s.total);d=bad&&s.elapsed>15?'Early result. Let the test finish to be sure. '+time(s.elapsed)+' of '+time(s.total):'Keep using the internet as you normally do.'}
+ else if(any){t=s.result.title;d=s.result.text;k=s.result.where=='clean'?'good':'bad'}
+ if(t){if($('t').textContent!=t)$('t').textContent=t;if($('d').textContent!=d)$('d').textContent=d;$('res').dataset.t=k}
+ const g=ps.map(p=>p.ip).join();if(g!=sig){sig=g;$('list').replaceChildren(...ps.map(p=>{const r=document.createElement('div');r.className='p';const n=document.createElement('div'),b=document.createElement('b'),m=document.createElement('small');b.textContent=p.name;n.append(b,m);r.append(n,document.createElement('canvas'),document.createElement('strong'));return r}))}
+ ps.forEach((p,i)=>{const r=$('list').children[i],l=p.sent?p.lost/p.sent*100:0;r.querySelector('small').textContent=p.sent>p.lost?Math.round(p.avg)+' ms average, '+p.max+' ms highest':p.sent?'Does not answer ping':'Waiting';const o=r.querySelector('strong');o.textContent=l.toFixed(l&&l<10?1:0)+'%';o.className=p.lost>1&&l>=1?'x':'';
+  const c=r.querySelector('canvas'),z=devicePixelRatio||1,W=c.width=c.clientWidth*z,H=c.height=56*z,x=c.getContext('2d'),h=p.hist||[],w=W/120,mx=Math.max(20,...h);h.forEach((v,j)=>{const y=v<0?H:Math.max(4*z,v/mx*H*.8);x.fillStyle=v<0?'#ff6f61':'#8fd0ff';x.fillRect(j*w,H-y,Math.max(1,w-1.5*z),y)})});
+}
+tick();setInterval(tick,1000);
+</script></body></html>

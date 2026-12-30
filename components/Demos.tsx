@@ -17,7 +17,7 @@ function Distance() {
     <p className="cap">Light in fibre covers about 200 km per millisecond, and ping counts the trip both ways. Real routes are longer, so your ping will be higher. We work on the part above this number.</p></div>;
 }
 function Hops() {
-  const h: [string, string][] = [["Wi-Fi", "Packets are lost between your PC and router. Try a cable, or move to the 5 GHz band. The tool tests both and shows the difference."], ["Router", "Your router can't keep up. Pause large downloads, restart it and check for new firmware. The tool shows which device fills the connection."], ["Provider", "The loss is outside your home, so no setting on your PC will fix it. Save the report and send it to your provider."]];
+  const h: [string, string][] = [["Your home", "The loss starts between your PC and router. Test again with a cable. If it stops, the cause is Wi-Fi, so use the 5 GHz band or move closer."], ["Provider", "Your home is fine, so no setting on your PC will fix it. Save the report and send it to your internet provider."], ["One server", "Only one of the two internet servers loses packets. This usually clears up without any change from you."]];
   const [i, set] = useState(1);
   return <div className="demo"><p style={{ marginBottom: 18 }}>Choose where the loss shows up</p><div className="hops">{h.map(([n], j) => <button key={n} type="button" aria-pressed={i === j} onClick={() => set(j)}>{n}</button>)}</div><div aria-live="polite"><h3>Loss at: {h[i][0]}</h3><p style={{ marginTop: 8, color: "#c6cfdb" }}>{h[i][1]}</p></div></div>;
 }
