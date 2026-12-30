@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { createStage } from "@/lib/dioramas";
 
 // Live 3D scene. Draws only while something is moving, so it stays idle otherwise.
-export function Stage({ slug, time, alt }: { slug: string; time: number; alt: string }) {
+export function Stage({ slug, time, alt, poster = "/art" }: { slug: string; time: number; alt: string; poster?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const want = useRef({ slug, time });
   const kick = useRef<() => void>(() => {});
@@ -89,7 +89,7 @@ export function Stage({ slug, time, alt }: { slug: string; time: number; alt: st
   return (
     <div className="stage" data-live={live}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/art/${slug}.webp`} alt={alt} width={1500} height={1200} fetchPriority="high" />
+      <img src={`${poster}/${slug}.webp`} alt={alt} width={1500} height={1200} fetchPriority="high" />
       <canvas ref={canvas} aria-hidden="true" />
     </div>
   );

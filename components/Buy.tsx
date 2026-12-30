@@ -50,7 +50,7 @@ export function HomeHero() {
   return (
     <section className={`hero tone-${time}`}>
       <Sky time={time} />
-      <Stage slug={slug} time={time} alt={product.alt} />
+      <Stage slug={slug} time={time} alt={product.alt} poster="/art/home" />
       <div className="hero-copy">
         <h1>Pick a tool. Pick how long.</h1>
         <p>Gaming tools sold as timed keys, from one day to forever. The later the sky, the longer the key.</p>

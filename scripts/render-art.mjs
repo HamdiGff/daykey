@@ -13,7 +13,8 @@ page.on("pageerror", (e) => console.log(String(e)));
 await page.setContent("<canvas id=c></canvas>");
 await page.addScriptTag({ content: outputFiles[0].text });
 const times = { "rob-run": 4, "rust-one": 3, "rust-two": 0, wardogs: 1, fortnite: 2, reported: 3 };
-for (const [slug, t] of Object.entries(times)) {
+const jobs = Object.entries(times).flatMap(([slug, t]) => [[slug, t, false], [slug, 3, true]]); // sunset set is for the homepage
+for (const [slug, t, home] of jobs) {
   const url = await page.evaluate(([slug, t]) => {
     const c = document.getElementById("c");
     window.s ??= window.createStage(c, { preserve: true });
@@ -21,6 +22,7 @@ for (const [slug, t] of Object.entries(times)) {
     return c.toDataURL("image/png");
   }, [slug, t]);
   const png = Buffer.from(url.split(",")[1], "base64");
+  if (home) { await sharp(png).webp({ quality: 88, alphaQuality: 90 }).toFile(`public/art/home/${slug}.webp`); continue; }
   await sharp(png).webp({ quality: 88, alphaQuality: 90 }).toFile(`public/art/${slug}.webp`);
   // Card version: cropped close to the scene so it fills its panel
   await sharp(png).trim().resize(1000, 800, { fit: "contain", background: "#0000" }).webp({ quality: 86, alphaQuality: 90 }).toFile(`public/art/card/${slug}.webp`);
