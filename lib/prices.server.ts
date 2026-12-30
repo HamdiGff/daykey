@@ -1,11 +1,9 @@
 import "server-only";
-// BDT prices stay on the server and are only sent to visitors in Bangladesh.
-// Set by hand for each key length. They are not converted from USD.
+// BDT prices, set by hand. Only sent to visitors in Bangladesh.
 export const BDT: Record<string, number[]> = {
-  "rob-run": [120, 280, 490, 1190, 3990],
-  "rust-one": [150, 350, 590, 1390, 4490],
-  "rust-two": [120, 280, 490, 1190, 3990],
-  wardogs: [120, 280, 490, 1190, 3990],
-  fortnite: [150, 350, 590, 1390, 4490],
-  reported: [80, 190, 350, 790, 2690],
+  "pc-tuner": [120, 240, 390, 950, 3190],
+  "ping-tuner": [120, 240, 390, 950, 3190],
+  "packet-loss-finder": [80, 190, 350, 790, 2690],
+  "input-delay-tuner": [80, 190, 350, 790, 2690],
+  "full-bundle": [280, 590, 990, 2390, 7990],
 };

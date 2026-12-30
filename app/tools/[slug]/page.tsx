@@ -1,47 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductHero } from "@/components/Buy";
-import { Rooms } from "@/components/Rooms";
-import { getProduct, PRODUCTS } from "@/lib/products";
-
+import { Demo } from "@/components/Demos";
+import { ToolPrices } from "@/components/Prices";
+import { DETAIL, getTool, TOOLS } from "@/lib/tools";
 type P = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
-export const generateStaticParams = () => PRODUCTS.map(({ slug }) => ({ slug }));
-export async function generateMetadata({ params }: P): Promise<Metadata> {
-  return { title: getProduct((await params).slug)?.name };
-}
-const START: Record<string, number> = { "rob-run": 4, "rust-one": 3, "rust-two": 0, wardogs: 1, fortnite: 2, reported: 3 };
-
-export default async function ProductPage({ params }: P) {
-  const p = getProduct((await params).slug);
-  if (!p) notFound();
-  return (
-    <>
-      <ProductHero product={p} start={START[p.slug]} />
-      <div className="wrap sect facts">
-        <section>
-          <h2>What it does</h2>
-          <p>Placeholder. The real feature list goes here, in the layout you choose for this tool.</p>
-        </section>
-        <section>
-          <h2>Before you buy</h2>
-          <dl>
-            <div><dt>Runs on</dt><dd>To be added</dd></div>
-            <div><dt>Devices per key</dt><dd>To be added</dd></div>
-            <div><dt>Current version</dt><dd>To be added</dd></div>
-          </dl>
-          <Link className="more" href={`/guides/${p.slug}`}>Read the setup guide</Link>
-        </section>
-        <section>
-          <h2>Reviews</h2>
-          <p>No reviews yet. Only customers who bought this tool can write one, so every review comes from a real order.</p>
-        </section>
-      </div>
-      <section className="wrap sect">
-        <h2>Other tools</h2>
-        <Rooms skip={p.slug} />
-      </section>
-    </>
-  );
+export const generateStaticParams = () => TOOLS.map(({ slug }) => ({ slug }));
+export async function generateMetadata({ params }: P): Promise<Metadata> { const t = getTool((await params).slug); return { title: t?.name, description: t?.line }; }
+const LAYOUT: Record<string, string> = { "ping-tuner": " flip", "packet-loss-finder": " stack", "full-bundle": " flip" };
+export default async function Page({ params }: P) {
+  const t = getTool((await params).slug); if (!t) notFound();
+  const d = DETAIL[t.slug];
+  return (<>
+    <div className="in"><section className={"tp" + (LAYOUT[t.slug] ?? "")}>
+      <div><h1>{t.name}</h1><p className="lead">{d.lead}</p><div className="row"><a className="btn main" href="#prices">See prices</a><Link className="btn" href={`/guides/${t.slug}`}>Setup guide</Link></div></div>
+      <Demo slug={t.slug} /></section>
+      <div className="facts"><section><h2>{t.slug === "full-bundle" ? "What you get" : "What it does"}</h2><ul>{d.does.map((x) => <li key={x}>{x}</li>)}</ul></section><section><h2>What it does not do</h2><ul>{d.not.map((x) => <li key={x}>{x}</li>)}<li>It does not read game memory or change game files</li></ul></section></div></div>
+    <ToolPrices tool={t} />
+    <div className="in page"><h2>Reviews</h2><p className="lead">None yet. Only customers who bought this tool will be able to write one.</p></div>
+  </>);
 }

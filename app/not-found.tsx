@@ -1,4 +1,2 @@
 import Link from "next/link";
-export default function NotFound() {
-  return <div className="wrap page"><h1>This page does not exist</h1><p className="lead">The link may be old, or the address may have a typing mistake.</p><Link className="btn" href="/tools">See the tools</Link></div>;
-}
+export default function N() { return <div className="in page"><h1>This page does not exist</h1><p className="lead">The link may be old or mistyped.</p><p style={{ marginTop: 28 }}><Link className="btn main" href="/">Go to the homepage</Link></p></div>; }

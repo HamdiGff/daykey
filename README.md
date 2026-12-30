@@ -1,12 +1,6 @@
-# Daykey (temporary name)
-
-Digital store for gaming tools sold as timed keys. Next.js 16, TypeScript, Tailwind, three.js.
-
-- `npm run dev` starts the site, `npm run build` checks it
-- `npm run art` re-renders the product images from the 3D scenes
-- Store name: `lib/site.ts`
-- Products and USD prices: `lib/products.ts`
-- BDT prices (sent only to visitors in Bangladesh): `lib/prices.server.ts`
-- 3D scenes: `lib/dioramas.ts`
-
-Demo data only. Search engines are blocked in `app/layout.tsx` until launch.
+# Steadyframe (temporary name)
+Next.js 16 site for PC optimisation, ping and packet loss tools.
+- Products, text, USD prices: `lib/tools.ts`
+- BDT prices (Bangladesh visitors only): `lib/prices.server.ts`
+- Tool page demos: `components/Demos.tsx`
+- Search engines are blocked in `app/layout.tsx` until launch

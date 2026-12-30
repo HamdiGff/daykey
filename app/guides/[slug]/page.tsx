@@ -1,31 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProduct, PRODUCTS } from "@/lib/products";
+import { getTool, TOOLS } from "@/lib/tools";
 type P = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
-export const generateStaticParams = () => PRODUCTS.map(({ slug }) => ({ slug }));
-export async function generateMetadata({ params }: P): Promise<Metadata> {
-  return { title: `Set up ${getProduct((await params).slug)?.name}` };
-}
-const STEPS = [
-  ["Download the tool", "Open your account, go to your keys and choose Download. The link works while your key is running."],
-  ["Install it", "Placeholder for this tool's install steps and screenshots."],
-  ["Enter your key", "Copy the key from your account and paste it into the tool."],
-  ["Run it", "Placeholder for how to run this tool and choose its settings."],
-];
-export default async function Guide({ params }: P) {
-  const p = getProduct((await params).slug);
-  if (!p) notFound();
-  return (
-    <div className="wrap page guide">
-      <div>
-        <h1>Set up {p.name}</h1>
-        <ol className="steps">{STEPS.map(([t, d]) => <li key={t}><h2>{t}</h2><p>{d}</p></li>)}</ol>
-        <p>Stuck? <Link href="/support">Go to troubleshooting and support</Link></p>
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <div className="guide-art" style={{ background: p.room }}><img src={`/art/card/${p.slug}.webp`} alt={p.alt} width={1000} height={800} /></div>
-    </div>
-  );
+export const generateStaticParams = () => TOOLS.map(({ slug }) => ({ slug }));
+export async function generateMetadata({ params }: P): Promise<Metadata> { return { title: `Set up ${getTool((await params).slug)?.name}` }; }
+const RUN: Record<string, [string, string]> = {
+  "pc-tuner": ["Tick what to pause", "Leave security software running. Pause backups, updates and apps you don't need while playing."],
+  "ping-tuner": ["Choose your game region", "Pick the region you normally play on, then let the test run for one minute."],
+  "packet-loss-finder": ["Start a long test", "Run it for at least ten minutes while someone uses the internet as usual. Short tests miss short drops."],
+  "input-delay-tuner": ["Check your screen first", "Set the full refresh rate in Windows, then test again before you change anything else."],
+  "full-bundle": ["Start with Packet Loss Finder", "Fix a bad connection first. Then use Ping Tuner, PC Tuner and Input Delay Tuner in that order."],
+};
+export default async function Page({ params }: P) {
+  const t = getTool((await params).slug); if (!t) notFound();
+  const steps = [["Create a restore point", "In Windows, search for “Create a restore point” and follow the steps. You can go back if you need to."], ["Install the tool", "Sample step. Your real install steps and screenshots go here."], ["Run the first test", "Close your game and test before you change anything, so you have a result to compare."], RUN[t.slug], ["Test again", "Keep the changes if the result is better. If not, choose Undo to put every setting back."]];
+  return <div className="in page"><h1>Set up {t.name}</h1><ol className="steps">{steps.map(([a, b]) => <li key={a}><h3>{a}</h3><p>{b}</p></li>)}</ol><p>Something not working? <Link href="/support">Go to support</Link></p></div>;
 }
